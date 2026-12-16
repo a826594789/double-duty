@@ -1,5 +1,9 @@
 # DOUBLE DUTY
 
+[![make.fun · best-spot-the-difference-game-20261216-0400](https://make.fun/badge/best-spot-the-difference-game-20261216-0400.svg)](https://make.fun/bounty/best-spot-the-difference-game-20261216-0400?utm_source=github&utm_medium=readme&utm_campaign=best-spot-the-difference-game-20261216-0400)
+[![rank](https://make.fun/badge/best-spot-the-difference-game-20261216-0400/a826594789/double-duty/rank.svg)](https://make.fun/bounty/best-spot-the-difference-game-20261216-0400/leaderboard?utm_source=github&utm_medium=readme&utm_campaign=best-spot-the-difference-game-20261216-0400)
+[![reward](https://make.fun/badge/best-spot-the-difference-game-20261216-0400/a826594789/double-duty/reward.svg)](https://make.fun/bounty/best-spot-the-difference-game-20261216-0400?utm_source=github&utm_medium=readme&utm_campaign=best-spot-the-difference-game-20261216-0400)
+
 **Every difference you find does two jobs: spend it to reveal the next one and grow your chain, or bank it to lock the pot.**
 
 A spot-the-difference game where finding is only half the move. After each find, the FORECAST panel prices both futures in real numbers computed from live game state — quadrant, chain multiplier, next find's value, pot total, misclick loss — and you choose:
