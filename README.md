@@ -13,8 +13,8 @@ A spot-the-difference game where finding is only half the move. After each find,
 
 ## Content
 
-- 12 illustrated scenes (Lantern Market, Harbor Dawn, Pine Village, Rooftop Cats, Candy Fair, Desert Caravan, Rainy Arcade, Snowy Station, Jungle Ruins, Neon Alley, Autumn Orchard, Star Observatory)
-- 136 differences total (10–12 per scene), 6 mutation types: recolor, vanish, appear, grow, flip, stripe
+- 18 illustrated scenes (Lantern Market, Harbor Dawn, Pine Village, Rooftop Cats, Candy Fair, Desert Caravan, Rainy Arcade, Snowy Station, Jungle Ruins, Neon Alley, Autumn Orchard, Star Observatory, Sakura Shrine, Coral Reef, Volcano Camp, Aurora Lake, Bookshop Lane, Clockwork Works)
+- 216 differences total (12 per scene), 6 mutation types: recolor, vanish, appear, grow, flip, stripe
 - ~75 drawn props per panel, scene atlas, end-of-scene reckoning, timer pressure, hint (H, -300 pts / -10s), misclick penalty, WebAudio sound, keyboard + mouse
 
 ## How to play

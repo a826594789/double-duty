@@ -1,5 +1,5 @@
 // DOUBLE DUTY — scene definitions.
-// Twelve hand-tuned illustrated places. Every scene has its own colour
+// Eighteen hand-tuned illustrated places. Every scene has its own colour
 // identity, its own prop pool and its own layered layout: sky/hanging props
 // up top, wall/shelf props in the middle, ground props anchored at the
 // bottom — so a lantern market never reads like a neon alley. A difference
@@ -10,18 +10,24 @@
 export const DIFF_TYPES = ['recolor', 'vanish', 'appear', 'grow', 'flip', 'stripe'];
 
 export const SCENE_DEFS = [
-  { name: 'Lantern Market',   sky: ['#14213d', '#b54434'], ground: '#4a2430', accent: '#ffb347', diffs: 10, seconds: 150, seed: 1101, motif: 'market' },
-  { name: 'Harbor Dawn',      sky: ['#ffd29d', '#ff8c69'], ground: '#14666b', accent: '#fff3b0', diffs: 10, seconds: 145, seed: 2202, motif: 'harbor' },
-  { name: 'Pine Village',     sky: ['#bfe3dd', '#f4f1de'], ground: '#2f6b3a', accent: '#bc4749', diffs: 11, seconds: 145, seed: 3303, motif: 'village' },
-  { name: 'Rooftop Cats',     sky: ['#4a3f5c', '#8d6e8c'], ground: '#33272e', accent: '#f2e9e4', diffs: 11, seconds: 140, seed: 4404, motif: 'rooftop' },
-  { name: 'Candy Fair',       sky: ['#ffc2d9', '#ffe5ec'], ground: '#9c6644', accent: '#ffffff', diffs: 11, seconds: 140, seed: 5505, motif: 'fair' },
-  { name: 'Desert Caravan',   sky: ['#ffe29a', '#f7c873'], ground: '#d99a4e', accent: '#606c38', diffs: 11, seconds: 135, seed: 6606, motif: 'desert' },
+  { name: 'Lantern Market',   sky: ['#14213d', '#b54434'], ground: '#4a2430', accent: '#ffb347', diffs: 12, seconds: 150, seed: 1101, motif: 'market' },
+  { name: 'Harbor Dawn',      sky: ['#ffd29d', '#ff8c69'], ground: '#14666b', accent: '#fff3b0', diffs: 12, seconds: 145, seed: 2202, motif: 'harbor' },
+  { name: 'Pine Village',     sky: ['#bfe3dd', '#f4f1de'], ground: '#2f6b3a', accent: '#bc4749', diffs: 12, seconds: 145, seed: 3303, motif: 'village' },
+  { name: 'Rooftop Cats',     sky: ['#4a3f5c', '#8d6e8c'], ground: '#33272e', accent: '#f2e9e4', diffs: 12, seconds: 140, seed: 4404, motif: 'rooftop' },
+  { name: 'Candy Fair',       sky: ['#ffc2d9', '#ffe5ec'], ground: '#9c6644', accent: '#ffffff', diffs: 12, seconds: 140, seed: 5505, motif: 'fair' },
+  { name: 'Desert Caravan',   sky: ['#ffe29a', '#f7c873'], ground: '#d99a4e', accent: '#606c38', diffs: 12, seconds: 135, seed: 6606, motif: 'desert' },
   { name: 'Rainy Arcade',     sky: ['#33566e', '#7fb3b0'], ground: '#22303c', accent: '#f9c74f', diffs: 12, seconds: 135, seed: 7707, motif: 'arcade' },
   { name: 'Snowy Station',    sky: ['#a9d6e5', '#ffffff'], ground: '#eef4f6', accent: '#d00000', diffs: 12, seconds: 130, seed: 8808, motif: 'station' },
   { name: 'Jungle Ruins',     sky: ['#74a57f', '#d8e8c8'], ground: '#24513a', accent: '#ffd60a', diffs: 12, seconds: 130, seed: 9909, motif: 'jungle' },
   { name: 'Neon Alley',       sky: ['#0b0620', '#2a0a4a'], ground: '#171233', accent: '#ff2e9a', diffs: 12, seconds: 125, seed: 10110, motif: 'neon' },
   { name: 'Autumn Orchard',   sky: ['#f2cc8f', '#e07a5f'], ground: '#6b7f3e', accent: '#9d0208', diffs: 12, seconds: 120, seed: 11111, motif: 'orchard' },
   { name: 'Star Observatory', sky: ['#050a2e', '#123a7a'], ground: '#0a1a2f', accent: '#caf0f8', diffs: 12, seconds: 120, seed: 12112, motif: 'observatory' },
+  { name: 'Sakura Shrine',    sky: ['#ffe5ec', '#ffc2d9'], ground: '#7f5539', accent: '#d00000', diffs: 12, seconds: 120, seed: 13113, motif: 'shrine' },
+  { name: 'Coral Reef',       sky: ['#48cae4', '#0077b6'], ground: '#023e8a', accent: '#ffb703', diffs: 12, seconds: 120, seed: 14114, motif: 'reef' },
+  { name: 'Volcano Camp',     sky: ['#370617', '#9d0208'], ground: '#2b2d42', accent: '#faa307', diffs: 12, seconds: 118, seed: 15115, motif: 'volcano' },
+  { name: 'Aurora Lake',      sky: ['#03045e', '#007f5f'], ground: '#caf0f8', accent: '#80ffdb', diffs: 12, seconds: 118, seed: 16116, motif: 'aurora' },
+  { name: 'Bookshop Lane',    sky: ['#f4e3c2', '#e0a458'], ground: '#5c374c', accent: '#386641', diffs: 12, seconds: 115, seed: 17117, motif: 'bookshop' },
+  { name: 'Clockwork Works',  sky: ['#22223b', '#4a4e69'], ground: '#3a2e39', accent: '#f2cc8f', diffs: 12, seconds: 115, seed: 18118, motif: 'workshop' },
 ];
 
 export const TOTAL_SCENES = SCENE_DEFS.length;
@@ -126,6 +132,49 @@ const MOTIF_POOLS = {
     ['crate', 'barrel', 'lamp', 'sign', 'cat'],
     ['crate', 'barrel', 'flower', 'cat', 'sign'],
   ],
+
+  shrine: [
+    ['lantern', 'flag', 'lantern', 'cloud'],
+    ['lantern', 'sign', 'tree', 'flag', 'window'],
+    ['tree', 'sign', 'lantern', 'cat', 'stall'],
+    ['tree', 'crate', 'lamp', 'cat', 'sign'],
+    ['flower', 'crate', 'barrel', 'cat', 'sign', 'tree'],
+  ],
+  reef: [
+    ['star', 'balloon', 'star', 'cloud'],
+    ['boat', 'star', 'flower', 'sign', 'balloon'],
+    ['boat', 'flower', 'crate', 'cat', 'sign'],
+    ['flower', 'crate', 'barrel', 'boat', 'cat'],
+    ['flower', 'crate', 'barrel', 'cat', 'sign', 'star'],
+  ],
+  volcano: [
+    ['star', 'cloud', 'flag', 'star'],
+    ['tower', 'sign', 'lamp', 'flag', 'tree'],
+    ['tree', 'sign', 'crate', 'lamp', 'cat'],
+    ['crate', 'barrel', 'lamp', 'sign', 'cat'],
+    ['crate', 'barrel', 'flower', 'cat', 'sign', 'tree'],
+  ],
+  aurora: [
+    ['star', 'cloud', 'star', 'flag'],
+    ['tree', 'sign', 'window', 'lamp', 'flag'],
+    ['house', 'tree', 'sign', 'lamp', 'cat'],
+    ['house', 'crate', 'barrel', 'lamp', 'cat'],
+    ['flower', 'crate', 'barrel', 'cat', 'sign', 'tree'],
+  ],
+  bookshop: [
+    ['flag', 'sign', 'lamp', 'window'],
+    ['window', 'sign', 'lamp', 'cat', 'flag'],
+    ['stall', 'sign', 'window', 'crate', 'cat'],
+    ['stall', 'crate', 'barrel', 'lamp', 'sign'],
+    ['crate', 'barrel', 'cat', 'flower', 'sign', 'stall'],
+  ],
+  workshop: [
+    ['lamp', 'sign', 'star', 'flag'],
+    ['window', 'sign', 'lamp', 'tower', 'cat'],
+    ['tower', 'sign', 'crate', 'window', 'lamp'],
+    ['crate', 'barrel', 'lamp', 'sign', 'cat'],
+    ['crate', 'barrel', 'cat', 'flower', 'sign'],
+  ],
 };
 
 // Per-motif prop palettes: warm lantern reds/golds vs neon cyan/magenta etc.
@@ -142,6 +191,13 @@ const MOTIF_COLORS = {
   neon:        ['#00f5d4', '#ff2e9a', '#fee440', '#00bbf9', '#9b5de5', '#f15bb5'],
   orchard:     ['#9d0208', '#e07a5f', '#f2cc8f', '#606c38', '#bc6c25', '#ffd166'],
   observatory: ['#caf0f8', '#90e0ef', '#ffd166', '#9b5de5', '#ffffff', '#48cae4'],
+
+  shrine:      ['#d00000', '#ff8fab', '#ffffff', '#ffb703', '#386641', '#ffc2d9'],
+  reef:        ['#ffb703', '#fb8500', '#ff5d8f', '#80ffdb', '#ffffff', '#ffd166'],
+  volcano:     ['#faa307', '#e85d04', '#d00000', '#ffd166', '#6a994e', '#f4e3c2'],
+  aurora:      ['#80ffdb', '#caf0f8', '#ffffff', '#ff8fab', '#ffd166', '#48cae4'],
+  bookshop:    ['#386641', '#bc4749', '#f2cc8f', '#457b9d', '#e07a5f', '#ffffff'],
+  workshop:    ['#f2cc8f', '#e07a5f', '#90e0ef', '#c9ada7', '#ffd166', '#ffffff'],
 };
 
 // Kinds whose flip mutation is actually visible (asymmetric silhouettes).

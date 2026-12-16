@@ -345,6 +345,89 @@ function drawBackdrop(ctx, def) {
       ctx.beginPath(); ctx.ellipse(140, 330, 240, 66, 0, Math.PI, Math.PI * 2); ctx.fill();
       break;
     }
+    case 'shrine': {
+      // Vermilion torii gate + sakura canopy.
+      ctx.fillStyle = 'rgba(208,0,0,0.9)';
+      ctx.fillRect(150, 108, 260, 22);
+      ctx.fillRect(176, 152, 208, 16);
+      ctx.fillRect(196, 108, 26, 194);
+      ctx.fillRect(338, 108, 26, 194);
+      ctx.fillStyle = 'rgba(255,143,171,0.85)';
+      for (const [cx, cy] of [[70, 70], [500, 64], [280, 30]]) {
+        for (let i = 0; i < 8; i++) { ctx.beginPath(); ctx.arc(cx + (rng() - 0.5) * 150, cy + rng() * 60, 24 + rng() * 26, 0, Math.PI * 2); ctx.fill(); }
+      }
+      ctx.fillStyle = 'rgba(255,255,255,0.8)';
+      for (let i = 0; i < 70; i++) { ctx.beginPath(); ctx.arc(rng() * PANEL_W, rng() * 290, 2.6, 0, Math.PI * 2); ctx.fill(); }
+      break;
+    }
+    case 'reef': {
+      // Sun rays through water, coral fans along the seabed, bubbles.
+      ctx.fillStyle = 'rgba(255,255,255,0.20)';
+      for (const x of [70, 210, 350, 480]) { ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x + 54, 0); ctx.lineTo(x + 130, 300); ctx.lineTo(x + 20, 300); ctx.closePath(); ctx.fill(); }
+      for (let x = 10; x < PANEL_W; x += 52) {
+        const h = 46 + rng() * 66;
+        ctx.strokeStyle = ['rgba(255,93,143,0.9)', 'rgba(251,133,0,0.9)', 'rgba(255,183,3,0.9)'][Math.floor(rng() * 3)];
+        ctx.lineWidth = 7; ctx.lineCap = 'round';
+        for (let b = -2; b <= 2; b++) { ctx.beginPath(); ctx.moveTo(x + 20, 302); ctx.quadraticCurveTo(x + 20 + b * 14, 302 - h * 0.6, x + 20 + b * 22, 302 - h); ctx.stroke(); }
+      }
+      ctx.strokeStyle = 'rgba(255,255,255,0.75)'; ctx.lineWidth = 2;
+      for (let i = 0; i < 60; i++) { ctx.beginPath(); ctx.arc(rng() * PANEL_W, rng() * 292, 2 + rng() * 5, 0, Math.PI * 2); ctx.stroke(); }
+      break;
+    }
+    case 'volcano': {
+      // Smoking cone with lava seams, ember sky.
+      ctx.fillStyle = 'rgba(43,45,66,0.95)';
+      ctx.beginPath(); ctx.moveTo(130, 302); ctx.lineTo(252, 112); ctx.lineTo(318, 112); ctx.lineTo(442, 302); ctx.closePath(); ctx.fill();
+      ctx.fillStyle = '#faa307';
+      ctx.beginPath(); ctx.ellipse(285, 112, 34, 10, 0, 0, Math.PI * 2); ctx.fill();
+      ctx.strokeStyle = 'rgba(232,93,4,0.95)'; ctx.lineWidth = 6; ctx.lineCap = 'round';
+      for (const dx of [-46, -12, 26, 58]) { ctx.beginPath(); ctx.moveTo(285 + dx * 0.3, 118); ctx.quadraticCurveTo(285 + dx, 200, 285 + dx * 1.5, 300); ctx.stroke(); }
+      ctx.fillStyle = 'rgba(255,209,102,0.9)';
+      for (let i = 0; i < 80; i++) { ctx.beginPath(); ctx.arc(rng() * PANEL_W, rng() * 280, 1.8 + rng() * 2.2, 0, Math.PI * 2); ctx.fill(); }
+      break;
+    }
+    case 'aurora': {
+      // Aurora ribbons over a frozen lake and pine shore.
+      for (let band = 0; band < 3; band++) {
+        ctx.fillStyle = ['rgba(128,255,219,0.34)', 'rgba(72,202,228,0.28)', 'rgba(255,143,171,0.22)'][band];
+        ctx.beginPath(); ctx.moveTo(-10, 66 + band * 34);
+        for (let x = 0; x <= PANEL_W; x += 56) ctx.lineTo(x, 66 + band * 34 + Math.sin(x / 88 + band) * 30);
+        for (let x = PANEL_W; x >= 0; x -= 56) ctx.lineTo(x, 118 + band * 34 + Math.sin(x / 88 + band) * 30);
+        ctx.closePath(); ctx.fill();
+      }
+      ctx.fillStyle = '#ffffff';
+      for (let i = 0; i < 90; i++) ctx.fillRect(rng() * PANEL_W, rng() * 210, 2.2, 2.2);
+      ctx.fillStyle = 'rgba(3,40,60,0.9)';
+      for (let x = 4; x < PANEL_W; x += 40) { const h = 52 + rng() * 48; ctx.beginPath(); ctx.moveTo(x, 302); ctx.lineTo(x + 16, 302 - h); ctx.lineTo(x + 32, 302); ctx.closePath(); ctx.fill(); }
+      break;
+    }
+    case 'bookshop': {
+      // Row of shopfronts with striped awnings and lit windows.
+      for (let i = 0; i < 4; i++) {
+        const x = 8 + i * 140;
+        ctx.fillStyle = ['rgba(92,55,76,0.9)', 'rgba(56,102,65,0.9)', 'rgba(69,123,157,0.9)', 'rgba(188,71,73,0.9)'][i];
+        ctx.fillRect(x, 120, 128, 182);
+        ctx.fillStyle = 'rgba(255,209,102,0.95)';
+        ctx.fillRect(x + 16, 146, 42, 58); ctx.fillRect(x + 70, 146, 42, 58);
+        for (let sIdx = 0; sIdx < 6; sIdx++) { ctx.fillStyle = sIdx % 2 ? '#f4e3c2' : '#bc4749'; ctx.beginPath(); ctx.moveTo(x + sIdx * 22, 252); ctx.lineTo(x + 10 + sIdx * 22, 222); ctx.lineTo(x + 32 + sIdx * 22, 222); ctx.lineTo(x + 22 + sIdx * 22, 252); ctx.closePath(); ctx.fill(); }
+      }
+      break;
+    }
+    case 'workshop': {
+      // Giant brass gears turning behind the benches.
+      for (const [cx, cy, rad] of [[130, 150, 96], [330, 110, 70], [470, 190, 86]]) {
+        ctx.save(); ctx.translate(cx, cy);
+        ctx.fillStyle = 'rgba(242,204,143,0.55)';
+        for (let i = 0; i < 10; i++) { ctx.save(); ctx.rotate((i / 10) * Math.PI * 2); ctx.fillRect(-11, -rad - 16, 22, 30); ctx.restore(); }
+        ctx.beginPath(); ctx.arc(0, 0, rad, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = 'rgba(34,34,59,0.9)';
+        ctx.beginPath(); ctx.arc(0, 0, rad * 0.62, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = 'rgba(242,204,143,0.8)';
+        ctx.beginPath(); ctx.arc(0, 0, rad * 0.2, 0, Math.PI * 2); ctx.fill();
+        ctx.restore();
+      }
+      break;
+    }
     default: {
       ctx.fillStyle = dark;
       ctx.fillRect(0, 210, PANEL_W, 92);
@@ -371,6 +454,12 @@ const DECOR_COLORS = {
   neon: ['#00f5d4', '#ff2e9a', '#fee440', '#00bbf9'],
   orchard: ['#e07a5f', '#f2cc8f', '#9d0208', '#ffd166'],
   observatory: ['#caf0f8', '#ffd166', '#90e0ef', '#ffffff'],
+  shrine: ['#ff8fab', '#d00000', '#ffffff', '#ffb703'],
+  reef: ['#ffb703', '#ff5d8f', '#80ffdb', '#ffffff'],
+  volcano: ['#faa307', '#e85d04', '#ffd166', '#ffffff'],
+  aurora: ['#80ffdb', '#caf0f8', '#ff8fab', '#ffffff'],
+  bookshop: ['#f2cc8f', '#bc4749', '#386641', '#ffffff'],
+  workshop: ['#f2cc8f', '#90e0ef', '#e07a5f', '#ffffff'],
 };
 
 function drawDecor(ctx, def) {

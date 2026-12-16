@@ -256,23 +256,23 @@ function drawAtlas() {
   ctx.fillStyle = '#ffd166';
   ctx.fillText(`${TOTAL_SCENES} scenes · ${TOTAL_DIFFS} differences · every find is a choice: reveal or bank.  Total banked: ${fmt(totalScore)}`, 24, 98);
   SCENE_DEFS.forEach((def, i) => {
-    const col = i % 4;
-    const row = Math.floor(i / 4);
-    const x = 24 + col * 314;
+    const col = i % 6;
+    const row = Math.floor(i / 6);
+    const x = 24 + col * 208;
     const y = 128 + row * 186;
     const grad = ctx.createLinearGradient(x, y, x, y + 160);
     grad.addColorStop(0, def.sky[0]);
     grad.addColorStop(1, def.sky[1]);
     ctx.fillStyle = grad;
-    roundedRect(ctx, x, y, 296, 164, 16);
+    roundedRect(ctx, x, y, 194, 164, 16);
     ctx.fill();
     // Miniature of the scene's themed backdrop so every card is
     // recognisable before you click it.
     ctx.save();
-    roundedRect(ctx, x, y, 296, 164, 16);
+    roundedRect(ctx, x, y, 194, 164, 16);
     ctx.clip();
     ctx.translate(x, y);
-    ctx.scale(296 / PANEL_W, 164 / PANEL_H);
+    ctx.scale(194 / PANEL_W, 164 / PANEL_H);
     drawBackdrop(ctx, def);
     // Real props at miniature scale: the card is a true scene preview,
     // dense and recognisable, not a flat backdrop swatch.
@@ -280,24 +280,24 @@ function drawAtlas() {
     ctx.restore();
     ctx.strokeStyle = 'rgba(255,255,255,0.8)';
     ctx.lineWidth = 2;
-    roundedRect(ctx, x, y, 296, 164, 16);
+    roundedRect(ctx, x, y, 194, 164, 16);
     ctx.stroke();
     ctx.fillStyle = 'rgba(10,6,30,0.78)';
-    roundedRect(ctx, x + 10, y + 104, 276, 52, 10);
+    roundedRect(ctx, x + 8, y + 108, 178, 48, 10);
     ctx.fill();
     ctx.fillStyle = '#ffffff';
-    ctx.font = '900 21px system-ui, sans-serif';
-    ctx.fillText(`${i + 1}. ${def.name}`, x + 22, y + 128, 252);
-    ctx.font = '700 16px system-ui, sans-serif';
+    ctx.font = '900 16px system-ui, sans-serif';
+    ctx.fillText(`${i + 1}. ${def.name}`, x + 16, y + 130, 164);
+    ctx.font = '700 13px system-ui, sans-serif';
     ctx.fillStyle = '#ffd166';
-    ctx.fillText(`${def.diffs} differences · ${def.seconds}s`, x + 22, y + 149);
+    ctx.fillText(`${def.diffs} differences · ${def.seconds}s`, x + 16, y + 149);
     if (clearedScenes.has(i)) {
       ctx.fillStyle = 'rgba(6,40,31,0.85)';
-      roundedRect(ctx, x + 176, y + 10, 110, 30, 15);
+      roundedRect(ctx, x + 98, y + 8, 88, 26, 13);
       ctx.fill();
       ctx.fillStyle = '#00f5d4';
-      ctx.font = '900 17px system-ui, sans-serif';
-      ctx.fillText('✓ CLEARED', x + 190, y + 31);
+      ctx.font = '900 13px system-ui, sans-serif';
+      ctx.fillText('✓ CLEARED', x + 108, y + 26);
     }
   });
   ctx.fillStyle = '#cfc7ff';
@@ -406,9 +406,9 @@ canvas.addEventListener('pointerdown', (event) => {
   const y = ((event.clientY - rect.top) / rect.height) * H;
   if (screen === 'atlas') {
     SCENE_DEFS.forEach((def, i) => {
-      const cx = 24 + (i % 4) * 314;
-      const cy = 128 + Math.floor(i / 4) * 186;
-      if (x >= cx && x <= cx + 296 && y >= cy && y <= cy + 164) startScene(i);
+      const cx = 24 + (i % 6) * 208;
+      const cy = 128 + Math.floor(i / 6) * 186;
+      if (x >= cx && x <= cx + 194 && y >= cy && y <= cy + 164) startScene(i);
     });
     return;
   }
