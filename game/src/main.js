@@ -8,7 +8,7 @@ import {
   applyBankChoice, applyMisclick, applyHint, remainingDiffs,
   multiplierForChain, finalSceneScore, timeBonusFor,
 } from './forecast.js';
-import { drawPanel, roundedRect, PANEL_W, PANEL_H } from './render.js';
+import { drawPanel, drawBackdrop, roundedRect, PANEL_W, PANEL_H } from './render.js';
 import {
   ensureAudio, toggleMute, isMuted, playFindSound, playRevealSound,
   playBankSound, playMisclickSound, playHintSound, playWinSound, playTickSound,
@@ -139,35 +139,75 @@ function panelLabel(x, text, color) {
   ctx.textAlign = 'left';
 }
 
-const revealButton = { x: 24, y: 612, w: 600, h: 88 };
-const bankButton = { x: 656, y: 612, w: 600, h: 88 };
+const revealButton = { x: 24, y: 618, w: 600, h: 84 };
+const bankButton = { x: 656, y: 618, w: 600, h: 84 };
 
+// FORECAST: two big-number cards, one per future, priced from live state.
+// Left card is the preview chain (quadrant -> chain -> next find -> pot);
+// right card is the safe lock. Numbers are the largest text on the strip.
 function drawForecastPanel() {
   const forecast = computeForecast(scene, state, quadrantOf);
-  const y = 548;
-  ctx.fillStyle = 'rgba(255,255,255,0.08)';
-  roundedRect(ctx, 24, y, 1232, 56, 12);
-  ctx.fill();
-  ctx.fillStyle = '#ffffff';
-  ctx.font = '800 20px system-ui, sans-serif';
-  ctx.fillText('FORECAST — the chain, priced before you choose:', 44, y + 26);
-  ctx.font = '600 18px system-ui, sans-serif';
-  ctx.fillStyle = '#cfc7ff';
-  const line = state.pendingChoice
-    ? `REVEAL → next is ${forecast.reveal.quadrant} → chain x${forecast.reveal.multiplierAfter} → next find +${fmt(forecast.reveal.nextFindValue)} → pot ${fmt(forecast.reveal.potIfNextFound)}   |   BANK → lock ${fmt(forecast.bank.lockedNow)} now, +${forecast.bank.timeBonus}s, chain resets (misclick would cost ${fmt(forecast.reveal.misclickLoss)})`
-    : state.message;
-  ctx.fillText(line, 44, y + 50, 1192);
+  const y = 546;
+  const h = 64;
+  if (state.pendingChoice) {
+    // SPEND card (teal).
+    ctx.fillStyle = 'rgba(0,245,212,0.14)';
+    roundedRect(ctx, 24, y, 600, h, 12);
+    ctx.fill();
+    ctx.strokeStyle = 'rgba(0,245,212,0.65)';
+    ctx.lineWidth = 2;
+    roundedRect(ctx, 24, y, 600, h, 12);
+    ctx.stroke();
+    ctx.fillStyle = '#00f5d4';
+    ctx.font = '800 15px system-ui, sans-serif';
+    ctx.fillText('FORECAST · SPEND → NEXT IS', 44, y + 21);
+    ctx.textAlign = 'right';
+    ctx.fillStyle = '#ff8fa3';
+    ctx.fillText(`misclick −${fmt(forecast.reveal.misclickLoss)}`, 604, y + 21);
+    ctx.textAlign = 'left';
+    ctx.fillStyle = '#ffffff';
+    ctx.font = '900 31px system-ui, sans-serif';
+    ctx.fillText(
+      `${forecast.reveal.quadrant.toUpperCase()} → x${forecast.reveal.multiplierAfter} → +${fmt(forecast.reveal.nextFindValue)} → POT ${fmt(forecast.reveal.potIfNextFound)}`,
+      44, y + 55, 562);
+    // BANK card (amber).
+    ctx.fillStyle = 'rgba(255,209,102,0.14)';
+    roundedRect(ctx, 656, y, 600, h, 12);
+    ctx.fill();
+    ctx.strokeStyle = 'rgba(255,209,102,0.65)';
+    roundedRect(ctx, 656, y, 600, h, 12);
+    ctx.stroke();
+    ctx.fillStyle = '#ffd166';
+    ctx.font = '800 15px system-ui, sans-serif';
+    ctx.fillText('FORECAST · BANK → LOCK IT SAFE', 676, y + 21);
+    ctx.textAlign = 'right';
+    ctx.fillStyle = '#cfc7ff';
+    ctx.fillText('chain resets to x1', 1236, y + 21);
+    ctx.textAlign = 'left';
+    ctx.fillStyle = '#ffffff';
+    ctx.font = '900 31px system-ui, sans-serif';
+    ctx.fillText(
+      `LOCK ${fmt(forecast.bank.lockedNow)} · +${forecast.bank.timeBonus}s · SCORE ${fmt(forecast.bank.scoreAfter + totalScore)}`,
+      676, y + 55, 562);
+  } else {
+    ctx.fillStyle = 'rgba(255,255,255,0.08)';
+    roundedRect(ctx, 24, y, 1232, h, 12);
+    ctx.fill();
+    ctx.fillStyle = '#ffffff';
+    ctx.font = '800 22px system-ui, sans-serif';
+    ctx.fillText(state.message, 44, y + 40, 1192);
+  }
 
   drawChoiceButton(revealButton, '#00f5d4',
-    `1 · SPEND ON REVEAL`,
+    '1 · SPEND ON REVEAL',
     state.pendingChoice
-      ? `Ring the ${forecast.reveal.quadrant} quadrant · chain x${forecast.reveal.multiplierAfter} · next find +${fmt(forecast.reveal.nextFindValue)}`
+      ? 'Ring the next quadrant, grow the chain, pot stays at risk'
       : 'Find a difference first — then spend it here',
     state.pendingChoice);
   drawChoiceButton(bankButton, '#ffd166',
-    `2 · BANK THE POT`,
+    '2 · BANK THE POT',
     state.pendingChoice
-      ? `Lock ${fmt(forecast.bank.lockedNow)} points + ${forecast.bank.timeBonus}s · score becomes ${fmt(forecast.bank.scoreAfter + totalScore)}`
+      ? 'Lock the pot, take +8 seconds, chain resets'
       : 'Find a difference first — then bank it here',
     state.pendingChoice);
 }
@@ -224,6 +264,15 @@ function drawAtlas() {
     ctx.fillStyle = grad;
     roundedRect(ctx, x, y, 296, 164, 16);
     ctx.fill();
+    // Miniature of the scene's themed backdrop so every card is
+    // recognisable before you click it.
+    ctx.save();
+    roundedRect(ctx, x, y, 296, 164, 16);
+    ctx.clip();
+    ctx.translate(x, y);
+    ctx.scale(296 / PANEL_W, 164 / PANEL_H);
+    drawBackdrop(ctx, def);
+    ctx.restore();
     ctx.strokeStyle = 'rgba(255,255,255,0.8)';
     ctx.lineWidth = 2;
     roundedRect(ctx, x, y, 296, 164, 16);

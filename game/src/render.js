@@ -17,89 +17,358 @@ function roundedRect(ctx, x, y, w, h, r) {
   ctx.closePath();
 }
 
-function drawSkyline(ctx, def, seed) {
-  const rng = makeRng(seed + 77);
-  ctx.save();
-  ctx.globalAlpha = 0.35;
-  ctx.fillStyle = '#000000';
-  for (let x = -10; x < PANEL_W + 20; x += 34) {
-    const h = 40 + rng() * 90;
-    ctx.fillRect(x, 168 - h, 30, h + 60);
-    if (rng() > 0.5) {
-      ctx.beginPath();
-      ctx.moveTo(x - 3, 168 - h);
-      ctx.lineTo(x + 15, 138 - h);
-      ctx.lineTo(x + 33, 168 - h);
-      ctx.closePath();
-      ctx.fill();
-    }
-  }
-  ctx.restore();
-  // Moon / sun disc and scattered sky detail.
-  ctx.save();
-  ctx.fillStyle = def.accent;
-  ctx.globalAlpha = 0.9;
-  ctx.beginPath();
-  ctx.arc(492, 52, 24, 0, Math.PI * 2);
-  ctx.fill();
-  ctx.globalAlpha = 0.55;
-  ctx.fillStyle = '#ffffff';
-  const rng2 = makeRng(seed + 99);
-  for (let i = 0; i < 46; i++) {
-    const sx = rng2() * PANEL_W;
-    const sy = rng2() * 150;
-    ctx.fillRect(sx, sy, 2.4, 2.4);
-  }
-  ctx.restore();
-}
-
-function drawGround(ctx, def, seed) {
+// Themed backdrop: one large, unmistakable structure per scene (market
+// stall awnings + lantern strings, neon alley walls + vertical signs,
+// harbour sea + lighthouse, ferris wheel, observatory dome...) drawn
+// behind the props in muted tones so differences stay fair and readable.
+// Sky / mid-wall / ground are always three distinct horizontal layers.
+function drawBackdrop(ctx, def) {
+  const rng = makeRng(def.seed + 77);
+  // Ground layer with a lit horizon edge.
   ctx.fillStyle = def.ground;
   ctx.fillRect(0, 300, PANEL_W, PANEL_H - 300);
+  ctx.fillStyle = 'rgba(255,255,255,0.35)';
+  ctx.fillRect(0, 298, PANEL_W, 3);
   ctx.save();
-  ctx.globalAlpha = 0.25;
+  ctx.globalAlpha = 0.16;
   ctx.fillStyle = '#ffffff';
-  const rng = makeRng(seed + 55);
-  for (let i = 0; i < 60; i++) {
+  for (let i = 0; i < 34; i++) {
     ctx.beginPath();
-    ctx.ellipse(rng() * PANEL_W, 306 + rng() * 104, 8 + rng() * 22, 3 + rng() * 5, 0, 0, Math.PI * 2);
+    ctx.ellipse(rng() * PANEL_W, 312 + rng() * 96, 10 + rng() * 26, 3 + rng() * 5, 0, 0, Math.PI * 2);
     ctx.fill();
   }
   ctx.restore();
-  // String of bunting across the top — instant festival density.
+
+  const dark = 'rgba(12,10,32,0.45)';
   ctx.save();
-  ctx.strokeStyle = 'rgba(255,255,255,0.65)';
-  ctx.lineWidth = 2;
-  for (let strand = 0; strand < 2; strand++) {
-    const yBase = 18 + strand * 26;
-    ctx.beginPath();
-    ctx.moveTo(0, yBase);
-    ctx.quadraticCurveTo(PANEL_W / 2, yBase + 34, PANEL_W, yBase);
-    ctx.stroke();
-    const colors = ['#e63946', '#f4a261', '#e9c46a', '#2a9d8f', '#457b9d', '#f15bb5'];
-    for (let i = 0; i < 14; i++) {
-      const t = (i + 0.5) / 14;
-      const x = t * PANEL_W;
-      const y = yBase + 34 * 2 * t * (1 - t) + 2;
-      ctx.fillStyle = colors[(i + strand * 3) % colors.length];
+  switch (def.motif) {
+    case 'market': {
+      // Back wall of shopfronts, three big striped stall awnings,
+      // two strings of glowing lanterns overhead.
+      ctx.fillStyle = 'rgba(58,31,51,0.75)';
+      ctx.fillRect(0, 128, PANEL_W, 172);
+      for (const cx of [96, 280, 464]) {
+        for (let i = 0; i < 6; i++) {
+          ctx.fillStyle = i % 2 ? '#f4e3c2' : '#b54434';
+          ctx.beginPath();
+          ctx.moveTo(cx - 84 + i * 28, 196);
+          ctx.lineTo(cx - 70 + i * 28, 148);
+          ctx.lineTo(cx - 42 + i * 28, 148);
+          ctx.lineTo(cx - 56 + i * 28, 196);
+          ctx.closePath(); ctx.fill();
+        }
+        ctx.fillStyle = 'rgba(40,22,26,0.9)';
+        ctx.fillRect(cx - 80, 196, 8, 108);
+        ctx.fillRect(cx + 72, 196, 8, 108);
+        ctx.fillRect(cx - 84, 282, 168, 22);
+      }
+      for (let strand = 0; strand < 2; strand++) {
+        const yBase = 16 + strand * 44;
+        ctx.strokeStyle = 'rgba(255,220,170,0.7)';
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.moveTo(-6, yBase);
+        ctx.quadraticCurveTo(PANEL_W / 2, yBase + 46, PANEL_W + 6, yBase);
+        ctx.stroke();
+        for (let i = 0; i < 9; i++) {
+          const t = (i + 0.5) / 9;
+          const x = t * PANEL_W;
+          const y = yBase + 46 * 2 * t * (1 - t) + 14;
+          const glow = ctx.createRadialGradient(x, y, 2, x, y, 26);
+          glow.addColorStop(0, 'rgba(255,183,71,0.55)');
+          glow.addColorStop(1, 'rgba(255,183,71,0)');
+          ctx.fillStyle = glow;
+          ctx.beginPath(); ctx.arc(x, y, 26, 0, Math.PI * 2); ctx.fill();
+          ctx.fillStyle = i % 2 ? '#ffb347' : '#e63946';
+          ctx.beginPath(); ctx.ellipse(x, y, 11, 14, 0, 0, Math.PI * 2); ctx.fill();
+          ctx.strokeStyle = 'rgba(90,30,20,0.6)';
+          ctx.lineWidth = 1.4;
+          ctx.stroke();
+        }
+      }
+      break;
+    }
+    case 'neon': {
+      // Alley walls converging to a dark doorway, tall vertical neon
+      // signs, wet-ground reflections. No lanterns, no awnings.
+      ctx.fillStyle = '#1b1440';
       ctx.beginPath();
-      ctx.moveTo(x - 9, y);
-      ctx.lineTo(x + 9, y);
-      ctx.lineTo(x, y + 17);
-      ctx.closePath();
-      ctx.fill();
+      ctx.moveTo(0, 0); ctx.lineTo(196, 0); ctx.lineTo(236, 300); ctx.lineTo(0, 300);
+      ctx.closePath(); ctx.fill();
+      ctx.beginPath();
+      ctx.moveTo(PANEL_W, 0); ctx.lineTo(364, 0); ctx.lineTo(324, 300); ctx.lineTo(PANEL_W, 300);
+      ctx.closePath(); ctx.fill();
+      ctx.fillStyle = '#07041a';
+      ctx.fillRect(236, 96, 88, 204);
+      ctx.strokeStyle = '#ff2e9a';
+      ctx.lineWidth = 3;
+      ctx.strokeRect(236, 96, 88, 204);
+      const signCols = ['#00f5d4', '#ff2e9a', '#fee440', '#00bbf9'];
+      [38, 128, 392, 486].forEach((x, i) => {
+        const col = signCols[i % 4];
+        ctx.save();
+        ctx.shadowColor = col;
+        ctx.shadowBlur = 18;
+        ctx.strokeStyle = col;
+        ctx.lineWidth = 3.5;
+        roundedRect(ctx, x, 44 + (i % 2) * 36, 44, 168, 8);
+        ctx.stroke();
+        ctx.fillStyle = col;
+        for (let b = 0; b < 4; b++) ctx.fillRect(x + 10, 66 + (i % 2) * 36 + b * 38, 24, 9);
+        ctx.restore();
+        ctx.save();
+        ctx.globalAlpha = 0.28;
+        ctx.fillStyle = col;
+        ctx.fillRect(x + 6, 306, 32, 92);
+        ctx.restore();
+      });
+      break;
+    }
+    case 'harbor': {
+      ctx.fillStyle = '#fff3b0';
+      ctx.beginPath(); ctx.arc(96, 92, 40, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = 'rgba(20,102,107,0.85)';
+      ctx.fillRect(0, 208, PANEL_W, 96);
+      ctx.strokeStyle = 'rgba(255,255,255,0.55)';
+      ctx.lineWidth = 3;
+      for (let i = 0; i < 12; i++) {
+        const y = 226 + (i % 4) * 20;
+        const x = (i * 97) % 520;
+        ctx.beginPath(); ctx.arc(x, y, 16, Math.PI * 1.1, Math.PI * 1.9); ctx.stroke();
+      }
+      // Lighthouse on the right rocks.
+      ctx.fillStyle = '#f1faee';
+      ctx.beginPath();
+      ctx.moveTo(486, 300); ctx.lineTo(498, 128); ctx.lineTo(526, 128); ctx.lineTo(538, 300);
+      ctx.closePath(); ctx.fill();
+      ctx.fillStyle = '#d00000';
+      ctx.fillRect(494, 168, 36, 26);
+      ctx.fillRect(490, 232, 44, 26);
+      ctx.fillRect(494, 104, 36, 26);
+      ctx.fillStyle = 'rgba(255,243,176,0.5)';
+      ctx.beginPath();
+      ctx.moveTo(494, 117); ctx.lineTo(360, 76); ctx.lineTo(360, 150);
+      ctx.closePath(); ctx.fill();
+      break;
+    }
+    case 'village': {
+      ctx.fillStyle = 'rgba(56,102,65,0.55)';
+      ctx.beginPath(); ctx.ellipse(120, 316, 260, 120, 0, Math.PI, Math.PI * 2); ctx.fill();
+      ctx.beginPath(); ctx.ellipse(460, 322, 280, 140, 0, Math.PI, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = 'rgba(27,67,50,0.8)';
+      for (let x = 6; x < PANEL_W; x += 42) {
+        const h = 64 + rng() * 54;
+        ctx.beginPath();
+        ctx.moveTo(x, 300); ctx.lineTo(x + 17, 300 - h); ctx.lineTo(x + 34, 300);
+        ctx.closePath(); ctx.fill();
+      }
+      break;
+    }
+    case 'rooftop': {
+      ctx.fillStyle = '#f2e9e4';
+      ctx.beginPath(); ctx.arc(470, 70, 36, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = def.sky[0];
+      ctx.beginPath(); ctx.arc(452, 60, 30, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = dark;
+      let x = -8;
+      while (x < PANEL_W) {
+        const w = 92 + rng() * 70;
+        const top = 196 + rng() * 52;
+        ctx.beginPath();
+        ctx.moveTo(x, 302); ctx.lineTo(x, top + 26); ctx.lineTo(x + w / 2, top);
+        ctx.lineTo(x + w, top + 26); ctx.lineTo(x + w, 302);
+        ctx.closePath(); ctx.fill();
+        ctx.fillRect(x + w * 0.68, top - 20, 15, 34); // chimney
+        x += w + 4;
+      }
+      break;
+    }
+    case 'fair': {
+      // Ferris wheel behind the stalls.
+      ctx.strokeStyle = 'rgba(106,76,147,0.75)';
+      ctx.lineWidth = 6;
+      ctx.beginPath(); ctx.arc(150, 158, 118, 0, Math.PI * 2); ctx.stroke();
+      ctx.lineWidth = 3;
+      for (let i = 0; i < 8; i++) {
+        const a = (i / 8) * Math.PI * 2;
+        ctx.beginPath();
+        ctx.moveTo(150, 158);
+        ctx.lineTo(150 + Math.cos(a) * 118, 158 + Math.sin(a) * 118);
+        ctx.stroke();
+        ctx.fillStyle = ['#ff5d8f', '#ffca3a', '#8ac926', '#6a4c93'][i % 4];
+        ctx.beginPath();
+        ctx.arc(150 + Math.cos(a) * 118, 158 + Math.sin(a) * 118, 13, 0, Math.PI * 2);
+        ctx.fill();
+      }
+      ctx.strokeStyle = 'rgba(106,76,147,0.9)';
+      ctx.lineWidth = 7;
+      ctx.beginPath(); ctx.moveTo(150, 158); ctx.lineTo(96, 302); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(150, 158); ctx.lineTo(204, 302); ctx.stroke();
+      for (const cx of [360, 492]) {
+        ctx.fillStyle = 'rgba(255,93,143,0.8)';
+        ctx.beginPath();
+        ctx.moveTo(cx - 66, 302); ctx.lineTo(cx, 196); ctx.lineTo(cx + 66, 302);
+        ctx.closePath(); ctx.fill();
+        ctx.fillStyle = 'rgba(255,255,255,0.85)';
+        ctx.beginPath();
+        ctx.moveTo(cx - 24, 302); ctx.lineTo(cx, 196); ctx.lineTo(cx + 24, 302);
+        ctx.closePath(); ctx.fill();
+      }
+      break;
+    }
+    case 'desert': {
+      ctx.fillStyle = '#fff3b0';
+      ctx.beginPath(); ctx.arc(478, 74, 38, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = 'rgba(188,108,37,0.65)';
+      ctx.beginPath();
+      ctx.moveTo(330, 300); ctx.lineTo(438, 158); ctx.lineTo(546, 300);
+      ctx.closePath(); ctx.fill();
+      ctx.fillStyle = 'rgba(157,96,32,0.55)';
+      ctx.beginPath();
+      ctx.moveTo(196, 300); ctx.lineTo(286, 196); ctx.lineTo(376, 300);
+      ctx.closePath(); ctx.fill();
+      ctx.fillStyle = 'rgba(221,161,94,0.8)';
+      ctx.beginPath(); ctx.ellipse(110, 322, 280, 74, 0, Math.PI, Math.PI * 2); ctx.fill();
+      break;
+    }
+    case 'arcade': {
+      // Colonnade of arches + rain.
+      ctx.fillStyle = 'rgba(28,37,65,0.72)';
+      ctx.fillRect(0, 84, PANEL_W, 218);
+      for (let i = 0; i < 5; i++) {
+        const x = 22 + i * 110;
+        ctx.fillStyle = 'rgba(127,179,176,0.5)';
+        ctx.beginPath();
+        ctx.moveTo(x, 300); ctx.lineTo(x, 168);
+        ctx.arc(x + 42, 168, 42, Math.PI, 0);
+        ctx.lineTo(x + 84, 300);
+        ctx.closePath(); ctx.fill();
+      }
+      ctx.strokeStyle = 'rgba(255,255,255,0.4)';
+      ctx.lineWidth = 2;
+      for (let i = 0; i < 60; i++) {
+        const x = rng() * PANEL_W;
+        const y = rng() * 290;
+        ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(x - 7, y + 22); ctx.stroke();
+      }
+      break;
+    }
+    case 'station': {
+      ctx.fillStyle = 'rgba(69,123,157,0.55)';
+      ctx.fillRect(0, 108, PANEL_W, 140);
+      ctx.fillStyle = '#d00000';
+      ctx.beginPath();
+      ctx.moveTo(-6, 112); ctx.lineTo(280, 58); ctx.lineTo(566, 112);
+      ctx.closePath(); ctx.fill();
+      ctx.fillStyle = '#ffffff';
+      ctx.beginPath(); ctx.arc(280, 158, 34, 0, Math.PI * 2); ctx.fill();
+      ctx.strokeStyle = '#1d3557'; ctx.lineWidth = 4; ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(280, 158); ctx.lineTo(280, 134); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(280, 158); ctx.lineTo(298, 166); ctx.stroke();
+      // Train along the platform.
+      ctx.fillStyle = 'rgba(29,53,87,0.92)';
+      roundedRect(ctx, 18, 248, 524, 54, 10); ctx.fill();
+      ctx.fillStyle = '#ffd166';
+      for (let i = 0; i < 10; i++) ctx.fillRect(40 + i * 52, 262, 34, 24);
+      ctx.fillStyle = 'rgba(255,255,255,0.9)';
+      for (let i = 0; i < 70; i++) {
+        ctx.beginPath(); ctx.arc(rng() * PANEL_W, rng() * 280, 2.4, 0, Math.PI * 2); ctx.fill();
+      }
+      break;
+    }
+    case 'jungle': {
+      // Temple steps in the middle, canopy crowding the top corners.
+      ctx.fillStyle = 'rgba(64,81,59,0.85)';
+      for (let i = 0; i < 4; i++) ctx.fillRect(196 + i * 22, 300 - (i + 1) * 34, 168 - i * 44, 34);
+      ctx.fillRect(252, 128, 56, 42);
+      ctx.fillStyle = 'rgba(27,67,50,0.85)';
+      for (const [cx, cy] of [[30, 26], [110, 8], [530, 26], [452, 6], [280, -26]]) {
+        for (let i = 0; i < 7; i++) {
+          ctx.beginPath();
+          ctx.arc(cx + (rng() - 0.5) * 130, cy + rng() * 56, 26 + rng() * 30, 0, Math.PI * 2);
+          ctx.fill();
+        }
+      }
+      ctx.strokeStyle = 'rgba(27,67,50,0.7)';
+      ctx.lineWidth = 3;
+      for (let i = 0; i < 9; i++) {
+        const x = 30 + i * 62 + rng() * 22;
+        ctx.beginPath(); ctx.moveTo(x, 0); ctx.quadraticCurveTo(x + 12, 70, x - 6, 128 + rng() * 50); ctx.stroke();
+      }
+      break;
+    }
+    case 'orchard': {
+      ctx.fillStyle = '#fff3b0';
+      ctx.beginPath(); ctx.arc(84, 76, 34, 0, Math.PI * 2); ctx.fill();
+      for (const cx of [90, 224, 360, 492]) {
+        ctx.fillStyle = 'rgba(90,58,42,0.9)';
+        ctx.fillRect(cx - 7, 208, 14, 94);
+        ctx.fillStyle = 'rgba(96,108,56,0.85)';
+        for (const [ox, oy, r] of [[0, -66, 56], [-44, -34, 40], [44, -34, 40]]) {
+          ctx.beginPath(); ctx.arc(cx + ox, 208 + oy, r, 0, Math.PI * 2); ctx.fill();
+        }
+        ctx.fillStyle = '#9d0208';
+        for (let i = 0; i < 9; i++) {
+          ctx.beginPath();
+          ctx.arc(cx + (rng() - 0.5) * 110, 130 + rng() * 78, 5, 0, Math.PI * 2);
+          ctx.fill();
+        }
+      }
+      ctx.strokeStyle = 'rgba(90,58,42,0.85)';
+      ctx.lineWidth = 5;
+      ctx.beginPath(); ctx.moveTo(0, 318); ctx.lineTo(PANEL_W, 318); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(0, 340); ctx.lineTo(PANEL_W, 340); ctx.stroke();
+      break;
+    }
+    case 'observatory': {
+      ctx.fillStyle = '#ffffff';
+      for (let i = 0; i < 110; i++) {
+        ctx.globalAlpha = 0.35 + rng() * 0.65;
+        ctx.fillRect(rng() * PANEL_W, rng() * 240, 2.4, 2.4);
+      }
+      ctx.globalAlpha = 1;
+      ctx.fillStyle = '#caf0f8';
+      ctx.beginPath(); ctx.arc(84, 64, 26, 0, Math.PI * 2); ctx.fill();
+      // Dome + telescope silhouette.
+      ctx.fillStyle = 'rgba(18,58,122,0.95)';
+      ctx.beginPath(); ctx.arc(400, 300, 118, Math.PI, 0); ctx.fill();
+      ctx.fillRect(282, 292, 236, 12);
+      ctx.save();
+      ctx.translate(400, 238);
+      ctx.rotate(-0.62);
+      ctx.fillStyle = '#0a1a2f';
+      ctx.fillRect(-14, -128, 28, 140);
+      ctx.fillStyle = '#90e0ef';
+      ctx.fillRect(-14, -128, 28, 16);
+      ctx.restore();
+      ctx.fillStyle = 'rgba(10,26,47,0.9)';
+      ctx.beginPath(); ctx.ellipse(140, 330, 240, 66, 0, Math.PI, Math.PI * 2); ctx.fill();
+      break;
+    }
+    default: {
+      ctx.fillStyle = dark;
+      ctx.fillRect(0, 210, PANEL_W, 92);
     }
   }
   ctx.restore();
 }
 
-export function drawProp(ctx, prop, variant) {
+export function drawProp(ctx, prop, variant, motif) {
   // variant: null (original) or {type, altColor} for the changed panel.
   if (variant && variant.type === 'vanish') return;
   const scale = variant && variant.type === 'grow' ? 1.55 : 1;
   const flip = (variant && variant.type === 'flip' ? -1 : 1) * prop.flip;
   const color = variant && variant.type === 'recolor' ? variant.altColor : prop.color;
   const s = prop.size * scale;
+  // Ground shadow anchors ground-layer props to the floor.
+  if (prop.band >= 3) {
+    ctx.save();
+    ctx.fillStyle = 'rgba(8,6,24,0.32)';
+    ctx.beginPath();
+    ctx.ellipse(prop.x, prop.y + s * 0.52, s * 0.52, s * 0.13, 0, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.restore();
+  }
   ctx.save();
   ctx.translate(prop.x, prop.y);
   ctx.scale(flip, 1);
@@ -154,12 +423,53 @@ export function drawProp(ctx, prop, variant) {
       ctx.beginPath(); ctx.arc(-u * 0.13, -u * 0.92, u * 0.15, 0, Math.PI * 2); ctx.fill();
       break;
     }
+    case 'lantern': {
+      // Hanging paper lantern: string, caps, ribbed glowing body, tassel.
+      ctx.strokeStyle = 'rgba(255,220,170,0.85)';
+      ctx.lineWidth = Math.max(1.6, s * 0.045);
+      ctx.beginPath(); ctx.moveTo(0, -u * 1.5); ctx.lineTo(0, -u * 0.82); ctx.stroke();
+      const glow = ctx.createRadialGradient(0, 0, 2, 0, 0, u * 1.5);
+      glow.addColorStop(0, 'rgba(255,200,110,0.5)');
+      glow.addColorStop(1, 'rgba(255,200,110,0)');
+      ctx.fillStyle = glow;
+      ctx.beginPath(); ctx.arc(0, 0, u * 1.5, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = color;
+      ctx.beginPath(); ctx.ellipse(0, 0, u * 0.78, u * 0.92, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+      ctx.strokeStyle = 'rgba(90,30,20,0.45)';
+      ctx.lineWidth = Math.max(1.4, s * 0.04);
+      for (const fx of [-0.5, -0.25, 0, 0.25, 0.5]) {
+        ctx.beginPath();
+        ctx.ellipse(fx * u * 0.4, 0, Math.abs(fx) * u * 1.15 + 1.5, u * 0.92, 0, 0, Math.PI * 2);
+        ctx.stroke();
+      }
+      ctx.fillStyle = '#8a5a2a';
+      ctx.fillRect(-u * 0.3, -u * 1.02, u * 0.6, u * 0.2);
+      ctx.fillRect(-u * 0.3, u * 0.82, u * 0.6, u * 0.2);
+      ctx.strokeStyle = '#e63946';
+      ctx.lineWidth = Math.max(2, s * 0.06);
+      ctx.beginPath(); ctx.moveTo(0, u * 1.02); ctx.lineTo(0, u * 1.42); ctx.stroke();
+      break;
+    }
     case 'sign': {
       ctx.fillStyle = '#6f4e37';
       ctx.fillRect(-u * 0.09, -u * 0.1, u * 0.18, u * 1.1);
-      ctx.fillStyle = color;
-      roundedRect(ctx, -u * 0.95, -u * 1.05, s * 0.95, u * 0.95, 5);
-      ctx.fill(); ctx.stroke();
+      if (motif === 'neon') {
+        ctx.save();
+        ctx.shadowColor = color;
+        ctx.shadowBlur = 16;
+        ctx.strokeStyle = color;
+        ctx.lineWidth = Math.max(3, s * 0.09);
+        roundedRect(ctx, -u * 0.95, -u * 1.05, s * 0.95, u * 0.95, 5);
+        ctx.stroke();
+        ctx.restore();
+        ctx.fillStyle = 'rgba(10,6,32,0.88)';
+        roundedRect(ctx, -u * 0.95, -u * 1.05, s * 0.95, u * 0.95, 5);
+        ctx.fill();
+      } else {
+        ctx.fillStyle = color;
+        roundedRect(ctx, -u * 0.95, -u * 1.05, s * 0.95, u * 0.95, 5);
+        ctx.fill(); ctx.stroke();
+      }
       ctx.fillStyle = '#ffffff';
       ctx.beginPath();
       ctx.moveTo(-u * 0.55, -u * 0.72);
@@ -363,19 +673,18 @@ export function drawPanel(ctx, scene, originX, originY, changed, foundIds, revea
   grad.addColorStop(1, scene.def.sky[1]);
   ctx.fillStyle = grad;
   ctx.fillRect(0, 0, PANEL_W, PANEL_H);
-  drawSkyline(ctx, scene.def, scene.def.seed);
-  drawGround(ctx, scene.def, scene.def.seed);
+  drawBackdrop(ctx, scene.def);
 
   const diffByProp = new Map(scene.diffs.map((d) => [d.propId, d]));
   for (const prop of scene.props) {
     const diff = diffByProp.get(prop.id);
     if (!changed) {
       if (diff && diff.type === 'appear') continue; // only exists in CHANGED
-      drawProp(ctx, prop, null);
+      drawProp(ctx, prop, null, scene.def.motif);
     } else if (diff) {
-      drawProp(ctx, prop, { type: diff.type, altColor: diff.altColor });
+      drawProp(ctx, prop, { type: diff.type, altColor: diff.altColor }, scene.def.motif);
     } else {
-      drawProp(ctx, prop, null);
+      drawProp(ctx, prop, null, scene.def.motif);
     }
   }
 
@@ -390,31 +699,36 @@ export function drawPanel(ctx, scene, originX, originY, changed, foundIds, revea
     ctx.restore();
   }
 
-  // Found markers: bold rings on BOTH panels so progress reads at a glance.
+  // Found markers: a thin ring hugging the prop plus a small check badge
+  // on BOTH panels — progress reads at a glance without covering the art
+  // or neighbouring differences.
   for (const diff of scene.diffs) {
     if (!foundIds.includes(diff.id)) continue;
+    const r = Math.max(19, Math.min(33, (diff.size || 44) * 0.62));
     ctx.save();
+    ctx.strokeStyle = 'rgba(6,24,20,0.75)';
+    ctx.lineWidth = 4.5;
+    ctx.beginPath();
+    ctx.arc(diff.x, diff.y, r, 0, Math.PI * 2);
+    ctx.stroke();
     ctx.strokeStyle = '#00f5d4';
-    ctx.lineWidth = 5;
-    ctx.shadowColor = 'rgba(0,0,0,0.55)';
-    ctx.shadowBlur = 6;
+    ctx.lineWidth = 2.5;
     ctx.beginPath();
-    ctx.arc(diff.x, diff.y, diff.radius, 0, Math.PI * 2);
+    ctx.arc(diff.x, diff.y, r, 0, Math.PI * 2);
     ctx.stroke();
-    ctx.strokeStyle = '#ffffff';
-    ctx.lineWidth = 2;
-    ctx.beginPath();
-    ctx.arc(diff.x, diff.y, diff.radius + 5, 0, Math.PI * 2);
-    ctx.stroke();
+    const bx = diff.x + r * 0.74;
+    const by = diff.y - r * 0.74;
     ctx.fillStyle = '#00f5d4';
+    ctx.strokeStyle = 'rgba(6,24,20,0.8)';
+    ctx.lineWidth = 1.6;
     ctx.beginPath();
-    ctx.arc(diff.x + diff.radius * 0.72, diff.y - diff.radius * 0.72, 11, 0, Math.PI * 2);
-    ctx.fill();
+    ctx.arc(bx, by, 8.5, 0, Math.PI * 2);
+    ctx.fill(); ctx.stroke();
     ctx.fillStyle = '#06281f';
-    ctx.font = 'bold 13px system-ui, sans-serif';
+    ctx.font = 'bold 10px system-ui, sans-serif';
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
-    ctx.fillText('✓', diff.x + diff.radius * 0.72, diff.y - diff.radius * 0.72 + 1);
+    ctx.fillText('✓', bx, by + 0.5);
     ctx.restore();
   }
   ctx.restore();
@@ -427,4 +741,4 @@ export function drawPanel(ctx, scene, originX, originY, changed, foundIds, revea
   ctx.restore();
 }
 
-export { roundedRect };
+export { roundedRect, drawBackdrop };
