@@ -353,6 +353,116 @@ function drawBackdrop(ctx, def) {
   ctx.restore();
 }
 
+// Decor layer (v3): dense themed dressing behind the props — bunting
+// swags, drifting particles, cobbled ground, foreground tufts — so no
+// panel has large empty dark zones. Deterministic from the scene seed
+// and drawn identically on both panels: decor can never fake a
+// difference, and it sits behind props/rings so it never occludes them.
+const DECOR_COLORS = {
+  market: ['#ffb347', '#e63946', '#ffd166', '#2a9d8f'],
+  harbor: ['#ffd166', '#06d6a0', '#ef476f', '#ffffff'],
+  village: ['#f2cc8f', '#bc4749', '#6a994e', '#ffffff'],
+  rooftop: ['#f2e9e4', '#f4a261', '#c9ada7', '#e0afa0'],
+  fair: ['#ff5d8f', '#ffca3a', '#8ac926', '#ffffff'],
+  desert: ['#dda15e', '#9d0208', '#606c38', '#fefae0'],
+  arcade: ['#f9c74f', '#43aa8b', '#f3722c', '#ffffff'],
+  station: ['#d00000', '#ffb703', '#457b9d', '#ffffff'],
+  jungle: ['#95d5b2', '#ffd60a', '#e07a5f', '#40916c'],
+  neon: ['#00f5d4', '#ff2e9a', '#fee440', '#00bbf9'],
+  orchard: ['#e07a5f', '#f2cc8f', '#9d0208', '#ffd166'],
+  observatory: ['#caf0f8', '#ffd166', '#90e0ef', '#ffffff'],
+};
+
+function drawDecor(ctx, def) {
+  const rng = makeRng(def.seed + 913);
+  const cols = DECOR_COLORS[def.motif] || [def.accent, '#ffffff'];
+  ctx.save();
+  // Bunting swags across the upper-mid band.
+  for (let swag = 0; swag < 2; swag++) {
+    const yBase = 118 + swag * 62;
+    const sag = 30 + swag * 8;
+    ctx.strokeStyle = 'rgba(255,255,255,0.45)';
+    ctx.lineWidth = 1.8;
+    ctx.beginPath();
+    ctx.moveTo(-8, yBase);
+    ctx.quadraticCurveTo(PANEL_W / 2, yBase + sag * 2, PANEL_W + 8, yBase);
+    ctx.stroke();
+    for (let i = 0; i < 13; i++) {
+      const t = (i + 0.5) / 13;
+      const x = t * PANEL_W;
+      const y = yBase + sag * 2 * t * (1 - t) * 2 - sag * 0.0 + (1 - Math.abs(t - 0.5) * 2) * 0;
+      const yy = yBase + 2 * sag * 2 * t * (1 - t) / 2 + 2;
+      ctx.fillStyle = cols[i % cols.length];
+      ctx.globalAlpha = 0.85;
+      ctx.beginPath();
+      ctx.moveTo(x - 9, yy);
+      ctx.lineTo(x + 9, yy);
+      ctx.lineTo(x, yy + 17);
+      ctx.closePath();
+      ctx.fill();
+    }
+    ctx.globalAlpha = 1;
+  }
+  // Drifting particles through sky and mid band (fireflies / petals / snow).
+  for (let i = 0; i < 80; i++) {
+    const x = rng() * PANEL_W;
+    const y = 12 + rng() * 288;
+    const r = 1.4 + rng() * 2.6;
+    ctx.globalAlpha = 0.25 + rng() * 0.55;
+    ctx.fillStyle = cols[Math.floor(rng() * cols.length)];
+    ctx.beginPath();
+    ctx.arc(x, y, r, 0, Math.PI * 2);
+    ctx.fill();
+  }
+  ctx.globalAlpha = 1;
+  // Cobbled ground: perspective rows of stones + scattered ground detail.
+  for (let row = 0; row < 4; row++) {
+    const y = 322 + row * 26;
+    const w = 34 + row * 12;
+    const off = (row % 2) * (w / 2);
+    for (let x = -w + off; x < PANEL_W + w; x += w) {
+      ctx.globalAlpha = 0.13 + row * 0.035;
+      ctx.fillStyle = '#ffffff';
+      ctx.beginPath();
+      ctx.ellipse(x + w / 2, y, w * 0.44, 8 + row * 2.2, 0, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.globalAlpha = 0.2;
+      ctx.strokeStyle = 'rgba(10,8,28,0.8)';
+      ctx.lineWidth = 1.4;
+      ctx.stroke();
+    }
+  }
+  ctx.globalAlpha = 1;
+  for (let i = 0; i < 46; i++) {
+    const x = rng() * PANEL_W;
+    const y = 306 + rng() * 106;
+    ctx.globalAlpha = 0.5 + rng() * 0.5;
+    ctx.fillStyle = cols[Math.floor(rng() * cols.length)];
+    ctx.beginPath();
+    ctx.arc(x, y, 1.8 + rng() * 2.4, 0, Math.PI * 2);
+    ctx.fill();
+  }
+  ctx.globalAlpha = 1;
+  // Foreground silhouette tufts along the bottom edge for depth.
+  ctx.fillStyle = 'rgba(10,8,28,0.5)';
+  for (let x = 4; x < PANEL_W; x += 22) {
+    const h = 12 + rng() * 20;
+    ctx.beginPath();
+    ctx.moveTo(x, PANEL_H);
+    ctx.quadraticCurveTo(x + 5, PANEL_H - h, x + 10, PANEL_H);
+    ctx.quadraticCurveTo(x + 14, PANEL_H - h * 0.7, x + 19, PANEL_H);
+    ctx.closePath();
+    ctx.fill();
+  }
+  // Soft vignette to seat the scene.
+  const vig = ctx.createRadialGradient(PANEL_W / 2, PANEL_H / 2, PANEL_H * 0.42, PANEL_W / 2, PANEL_H / 2, PANEL_W * 0.72);
+  vig.addColorStop(0, 'rgba(0,0,0,0)');
+  vig.addColorStop(1, 'rgba(6,4,24,0.34)');
+  ctx.fillStyle = vig;
+  ctx.fillRect(0, 0, PANEL_W, PANEL_H);
+  ctx.restore();
+}
+
 export function drawProp(ctx, prop, variant, motif) {
   // variant: null (original) or {type, altColor} for the changed panel.
   if (variant && variant.type === 'vanish') return;
@@ -674,6 +784,7 @@ export function drawPanel(ctx, scene, originX, originY, changed, foundIds, revea
   ctx.fillStyle = grad;
   ctx.fillRect(0, 0, PANEL_W, PANEL_H);
   drawBackdrop(ctx, scene.def);
+  drawDecor(ctx, scene.def);
 
   const diffByProp = new Map(scene.diffs.map((d) => [d.propId, d]));
   for (const prop of scene.props) {

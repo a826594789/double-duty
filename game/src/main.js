@@ -8,7 +8,7 @@ import {
   applyBankChoice, applyMisclick, applyHint, remainingDiffs,
   multiplierForChain, finalSceneScore, timeBonusFor,
 } from './forecast.js';
-import { drawPanel, drawBackdrop, roundedRect, PANEL_W, PANEL_H } from './render.js';
+import { drawPanel, drawBackdrop, drawProp, roundedRect, PANEL_W, PANEL_H } from './render.js';
 import {
   ensureAudio, toggleMute, isMuted, playFindSound, playRevealSound,
   playBankSound, playMisclickSound, playHintSound, playWinSound, playTickSound,
@@ -245,6 +245,8 @@ function drawPlay() {
   drawForecastPanel();
 }
 
+const atlasScenes = SCENE_DEFS.map((_, i) => buildScene(i));
+
 function drawAtlas() {
   drawBackground();
   ctx.fillStyle = '#ffffff';
@@ -272,24 +274,30 @@ function drawAtlas() {
     ctx.translate(x, y);
     ctx.scale(296 / PANEL_W, 164 / PANEL_H);
     drawBackdrop(ctx, def);
+    // Real props at miniature scale: the card is a true scene preview,
+    // dense and recognisable, not a flat backdrop swatch.
+    for (const prop of atlasScenes[i].props) drawProp(ctx, prop, null, def.motif);
     ctx.restore();
     ctx.strokeStyle = 'rgba(255,255,255,0.8)';
     ctx.lineWidth = 2;
     roundedRect(ctx, x, y, 296, 164, 16);
     ctx.stroke();
-    ctx.fillStyle = 'rgba(10,6,30,0.72)';
-    roundedRect(ctx, x + 14, y + 78, 268, 72, 10);
+    ctx.fillStyle = 'rgba(10,6,30,0.78)';
+    roundedRect(ctx, x + 10, y + 104, 276, 52, 10);
     ctx.fill();
     ctx.fillStyle = '#ffffff';
-    ctx.font = '900 23px system-ui, sans-serif';
-    ctx.fillText(`${i + 1}. ${def.name}`, x + 28, y + 108, 244);
-    ctx.font = '700 18px system-ui, sans-serif';
+    ctx.font = '900 21px system-ui, sans-serif';
+    ctx.fillText(`${i + 1}. ${def.name}`, x + 22, y + 128, 252);
+    ctx.font = '700 16px system-ui, sans-serif';
     ctx.fillStyle = '#ffd166';
-    ctx.fillText(`${def.diffs} differences · ${def.seconds}s`, x + 28, y + 136);
+    ctx.fillText(`${def.diffs} differences · ${def.seconds}s`, x + 22, y + 149);
     if (clearedScenes.has(i)) {
+      ctx.fillStyle = 'rgba(6,40,31,0.85)';
+      roundedRect(ctx, x + 176, y + 10, 110, 30, 15);
+      ctx.fill();
       ctx.fillStyle = '#00f5d4';
-      ctx.font = '900 22px system-ui, sans-serif';
-      ctx.fillText('✓ CLEARED', x + 170, y + 40);
+      ctx.font = '900 17px system-ui, sans-serif';
+      ctx.fillText('✓ CLEARED', x + 190, y + 31);
     }
   });
   ctx.fillStyle = '#cfc7ff';
